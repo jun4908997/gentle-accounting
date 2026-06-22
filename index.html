@@ -1,0 +1,1939 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>温柔记账 - 我的私人账本</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        :root {
+            --primary: #FFE4E1;
+            --secondary: #E6E6FA;
+            --accent: #98FB98;
+            --background: #FFF8DC;
+            --text: #4A4A4A;
+            --text-light: #888;
+            --card-bg: #FFFFFF;
+            --shadow: rgba(0, 0, 0, 0.08);
+            --pink-light: #FFF0F5;
+            --mint: #98FB98;
+            --coral: #FFB6C1;
+            --warning: #FFD700;
+            --border-radius: 16px;
+            --transition: all 0.3s ease;
+        }
+
+        body.dark-mode {
+            --background: #2D2D3A;
+            --card-bg: #3D3D4A;
+            --text: #F5F5F5;
+            --text-light: #AAA;
+            --shadow: rgba(0, 0, 0, 0.3);
+            --primary: #4A4A5A;
+            --secondary: #5A5A6A;
+        }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', 'PingFang SC', 'Hiragino Sans GB', 'Microsoft YaHei', sans-serif;
+            background: var(--background);
+            color: var(--text);
+            min-height: 100vh;
+            padding-bottom: 80px;
+            transition: var(--transition);
+        }
+
+        .container {
+            max-width: 480px;
+            margin: 0 auto;
+            padding: 20px;
+        }
+
+        /* Header */
+        .header {
+            background: linear-gradient(135deg, var(--primary), var(--secondary));
+            padding: 20px;
+            border-radius: 0 0 var(--border-radius) var(--border-radius);
+            margin-bottom: 20px;
+            box-shadow: 0 4px 15px var(--shadow);
+        }
+
+        .header h1 {
+            font-size: 24px;
+            color: var(--text);
+            margin-bottom: 8px;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .header-date {
+            color: var(--text-light);
+            font-size: 14px;
+        }
+
+        /* Cards */
+        .card {
+            background: var(--card-bg);
+            border-radius: var(--border-radius);
+            padding: 20px;
+            margin-bottom: 16px;
+            box-shadow: 0 2px 10px var(--shadow);
+            transition: var(--transition);
+        }
+
+        .card:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 4px 20px var(--shadow);
+        }
+
+        .card-title {
+            font-size: 14px;
+            color: var(--text-light);
+            margin-bottom: 12px;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        /* Stats Grid */
+        .stats-grid {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 12px;
+            margin-bottom: 20px;
+        }
+
+        .stat-card {
+            background: var(--card-bg);
+            border-radius: var(--border-radius);
+            padding: 16px;
+            text-align: center;
+            box-shadow: 0 2px 10px var(--shadow);
+            transition: var(--transition);
+        }
+
+        .stat-card:hover {
+            transform: translateY(-2px);
+        }
+
+        .stat-card.income {
+            border-left: 4px solid var(--mint);
+        }
+
+        .stat-card.expense {
+            border-left: 4px solid var(--coral);
+        }
+
+        .stat-card.balance {
+            border-left: 4px solid var(--secondary);
+        }
+
+        .stat-label {
+            font-size: 12px;
+            color: var(--text-light);
+            margin-bottom: 8px;
+        }
+
+        .stat-value {
+            font-size: 20px;
+            font-weight: 600;
+        }
+
+        .stat-value.income {
+            color: #22C55E;
+        }
+
+        .stat-value.expense {
+            color: #EF4444;
+        }
+
+        .stat-value.balance {
+            color: var(--text);
+        }
+
+        /* Budget Progress */
+        .budget-bar {
+            height: 12px;
+            background: var(--primary);
+            border-radius: 6px;
+            overflow: hidden;
+            margin: 12px 0;
+        }
+
+        .budget-progress {
+            height: 100%;
+            background: linear-gradient(90deg, var(--mint), var(--secondary));
+            border-radius: 6px;
+            transition: width 0.5s ease;
+        }
+
+        .budget-progress.warning {
+            background: linear-gradient(90deg, var(--warning), var(--coral));
+        }
+
+        .budget-progress.over {
+            background: linear-gradient(90deg, var(--coral), #FF6B6B);
+        }
+
+        .budget-info {
+            display: flex;
+            justify-content: space-between;
+            font-size: 12px;
+            color: var(--text-light);
+        }
+
+        /* Quick Actions */
+        .quick-actions {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 12px;
+            margin-bottom: 20px;
+        }
+
+        .btn {
+            padding: 16px 24px;
+            border-radius: var(--border-radius);
+            border: none;
+            cursor: pointer;
+            font-size: 16px;
+            font-weight: 500;
+            transition: var(--transition);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+        }
+
+        .btn-primary {
+            background: linear-gradient(135deg, var(--coral), var(--primary));
+            color: white;
+            box-shadow: 0 4px 15px rgba(255, 182, 193, 0.4);
+        }
+
+        .btn-primary:hover {
+            transform: scale(1.02);
+            box-shadow: 0 6px 20px rgba(255, 182, 193, 0.6);
+        }
+
+        .btn-secondary {
+            background: var(--card-bg);
+            color: var(--text);
+            border: 2px solid var(--primary);
+        }
+
+        .btn-secondary:hover {
+            background: var(--primary);
+        }
+
+        .btn-income {
+            background: linear-gradient(135deg, var(--mint), #7FD97F);
+            color: white;
+        }
+
+        .btn-expense {
+            background: linear-gradient(135deg, var(--coral), #FF9B9B);
+            color: white;
+        }
+
+        /* Records List */
+        .record-item {
+            display: flex;
+            align-items: center;
+            padding: 16px;
+            border-radius: var(--border-radius);
+            background: var(--card-bg);
+            margin-bottom: 12px;
+            box-shadow: 0 2px 8px var(--shadow);
+            transition: var(--transition);
+            cursor: pointer;
+        }
+
+        .record-item:hover {
+            transform: translateX(4px);
+            box-shadow: 0 4px 12px var(--shadow);
+        }
+
+        .record-icon {
+            width: 48px;
+            height: 48px;
+            border-radius: 12px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 24px;
+            margin-right: 12px;
+        }
+
+        .record-info {
+            flex: 1;
+        }
+
+        .record-category {
+            font-weight: 500;
+            margin-bottom: 4px;
+        }
+
+        .record-meta {
+            font-size: 12px;
+            color: var(--text-light);
+        }
+
+        .record-amount {
+            font-size: 18px;
+            font-weight: 600;
+        }
+
+        .record-amount.income {
+            color: #22C55E;
+        }
+
+        .record-amount.expense {
+            color: #EF4444;
+        }
+
+        /* Form */
+        .form-group {
+            margin-bottom: 16px;
+        }
+
+        .form-label {
+            display: block;
+            font-size: 14px;
+            color: var(--text-light);
+            margin-bottom: 8px;
+        }
+
+        .form-input {
+            width: 100%;
+            padding: 12px 16px;
+            border: 2px solid var(--primary);
+            border-radius: var(--border-radius);
+            font-size: 16px;
+            background: var(--card-bg);
+            color: var(--text);
+            transition: var(--transition);
+        }
+
+        .form-input:focus {
+            outline: none;
+            border-color: var(--coral);
+            box-shadow: 0 0 0 3px rgba(255, 182, 193, 0.2);
+        }
+
+        .type-switch {
+            display: flex;
+            gap: 12px;
+            margin-bottom: 20px;
+        }
+
+        .type-btn {
+            flex: 1;
+            padding: 12px;
+            border-radius: var(--border-radius);
+            border: 2px solid var(--primary);
+            background: var(--card-bg);
+            cursor: pointer;
+            font-weight: 500;
+            transition: var(--transition);
+        }
+
+        .type-btn.active {
+            background: var(--primary);
+            border-color: var(--coral);
+        }
+
+        .type-btn.income.active {
+            background: linear-gradient(135deg, var(--mint), #7FD97F);
+            color: white;
+            border-color: var(--mint);
+        }
+
+        .type-btn.expense.active {
+            background: linear-gradient(135deg, var(--coral), #FF9B9B);
+            color: white;
+            border-color: var(--coral);
+        }
+
+        /* Category Grid */
+        .category-grid {
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: 12px;
+            margin-bottom: 16px;
+        }
+
+        .category-item {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            padding: 12px 8px;
+            border-radius: 12px;
+            border: 2px solid transparent;
+            background: var(--card-bg);
+            cursor: pointer;
+            transition: var(--transition);
+        }
+
+        .category-item:hover {
+            background: var(--primary);
+        }
+
+        .category-item.selected {
+            border-color: var(--coral);
+            background: var(--pink-light);
+        }
+
+        .category-icon {
+            font-size: 28px;
+            margin-bottom: 4px;
+        }
+
+        .category-name {
+            font-size: 12px;
+            color: var(--text);
+        }
+
+        /* Account Selection */
+        .account-grid {
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: 12px;
+            margin-bottom: 16px;
+        }
+
+        .account-item {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            padding: 12px 8px;
+            border-radius: 12px;
+            border: 2px solid transparent;
+            background: var(--card-bg);
+            cursor: pointer;
+            transition: var(--transition);
+        }
+
+        .account-item:hover {
+            background: var(--primary);
+        }
+
+        .account-item.selected {
+            border-color: var(--secondary);
+            background: var(--secondary);
+        }
+
+        .account-icon {
+            font-size: 24px;
+            margin-bottom: 4px;
+        }
+
+        .account-name {
+            font-size: 12px;
+            color: var(--text);
+        }
+
+        /* Amount Display */
+        .amount-display {
+            text-align: center;
+            padding: 24px;
+            margin-bottom: 20px;
+        }
+
+        .amount-label {
+            font-size: 14px;
+            color: var(--text-light);
+            margin-bottom: 8px;
+        }
+
+        .amount-value {
+            font-size: 48px;
+            font-weight: 700;
+            color: var(--text);
+        }
+
+        /* Number Pad */
+        .number-pad {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 12px;
+            margin-bottom: 20px;
+        }
+
+        .num-btn {
+            padding: 20px;
+            border-radius: var(--border-radius);
+            border: none;
+            font-size: 24px;
+            font-weight: 500;
+            background: var(--card-bg);
+            color: var(--text);
+            cursor: pointer;
+            transition: var(--transition);
+            box-shadow: 0 2px 8px var(--shadow);
+        }
+
+        .num-btn:hover {
+            background: var(--primary);
+            transform: scale(1.05);
+        }
+
+        .num-btn:active {
+            transform: scale(0.95);
+        }
+
+        .num-btn.clear {
+            background: var(--coral);
+            color: white;
+        }
+
+        .num-btn.confirm {
+            background: linear-gradient(135deg, var(--mint), #7FD97F);
+            color: white;
+        }
+
+        /* Bottom Nav */
+        .bottom-nav {
+            position: fixed;
+            bottom: 0;
+            left: 0;
+            right: 0;
+            background: var(--card-bg);
+            display: flex;
+            justify-content: space-around;
+            padding: 12px 0;
+            box-shadow: 0 -2px 10px var(--shadow);
+            z-index: 100;
+        }
+
+        .nav-item {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            padding: 8px 16px;
+            border-radius: 12px;
+            cursor: pointer;
+            transition: var(--transition);
+            color: var(--text-light);
+        }
+
+        .nav-item:hover,
+        .nav-item.active {
+            color: var(--coral);
+            background: var(--pink-light);
+        }
+
+        .nav-icon {
+            font-size: 24px;
+            margin-bottom: 4px;
+        }
+
+        .nav-label {
+            font-size: 12px;
+        }
+
+        /* Modal */
+        .modal-overlay {
+            position: fixed;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background: rgba(0, 0, 0, 0.5);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            z-index: 200;
+            opacity: 0;
+            visibility: hidden;
+            transition: var(--transition);
+        }
+
+        .modal-overlay.active {
+            opacity: 1;
+            visibility: visible;
+        }
+
+        .modal-content {
+            background: var(--card-bg);
+            border-radius: var(--border-radius);
+            padding: 24px;
+            width: 90%;
+            max-width: 400px;
+            max-height: 80vh;
+            overflow-y: auto;
+            transform: scale(0.9);
+            transition: var(--transition);
+        }
+
+        .modal-overlay.active .modal-content {
+            transform: scale(1);
+        }
+
+        .modal-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 20px;
+        }
+
+        .modal-title {
+            font-size: 20px;
+            font-weight: 600;
+        }
+
+        .modal-close {
+            font-size: 24px;
+            cursor: pointer;
+            padding: 4px;
+        }
+
+        /* Settings */
+        .setting-item {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 16px;
+            border-radius: var(--border-radius);
+            background: var(--card-bg);
+            margin-bottom: 12px;
+            cursor: pointer;
+            transition: var(--transition);
+        }
+
+        .setting-item:hover {
+            background: var(--primary);
+        }
+
+        .setting-info {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+
+        .setting-icon {
+            font-size: 24px;
+        }
+
+        .setting-label {
+            font-weight: 500;
+        }
+
+        .toggle-switch {
+            width: 50px;
+            height: 28px;
+            background: var(--primary);
+            border-radius: 14px;
+            position: relative;
+            cursor: pointer;
+            transition: var(--transition);
+        }
+
+        .toggle-switch.active {
+            background: var(--mint);
+        }
+
+        .toggle-switch::after {
+            content: '';
+            position: absolute;
+            width: 24px;
+            height: 24px;
+            background: white;
+            border-radius: 50%;
+            top: 2px;
+            left: 2px;
+            transition: var(--transition);
+        }
+
+        .toggle-switch.active::after {
+            left: 24px;
+        }
+
+        /* Charts */
+        .chart-container {
+            position: relative;
+            width: 200px;
+            height: 200px;
+            margin: 20px auto;
+        }
+
+        .chart-center {
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            text-align: center;
+        }
+
+        .chart-center-value {
+            font-size: 24px;
+            font-weight: 700;
+        }
+
+        .chart-center-label {
+            font-size: 12px;
+            color: var(--text-light);
+        }
+
+        /* Legend */
+        .chart-legend {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 8px;
+            margin-top: 20px;
+        }
+
+        .legend-item {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            font-size: 12px;
+        }
+
+        .legend-color {
+            width: 12px;
+            height: 12px;
+            border-radius: 4px;
+        }
+
+        /* Empty State */
+        .empty-state {
+            text-align: center;
+            padding: 40px 20px;
+            color: var(--text-light);
+        }
+
+        .empty-icon {
+            font-size: 64px;
+            margin-bottom: 16px;
+        }
+
+        .empty-text {
+            font-size: 16px;
+        }
+
+        /* Section Title */
+        .section-title {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 16px;
+        }
+
+        .section-title h2 {
+            font-size: 18px;
+        }
+
+        .section-link {
+            color: var(--coral);
+            font-size: 14px;
+            cursor: pointer;
+        }
+
+        /* Recurring Item */
+        .recurring-item {
+            padding: 16px;
+            border-radius: var(--border-radius);
+            background: var(--card-bg);
+            margin-bottom: 12px;
+            box-shadow: 0 2px 8px var(--shadow);
+        }
+
+        .recurring-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 8px;
+        }
+
+        .recurring-name {
+            font-weight: 600;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .recurring-amount {
+            font-weight: 600;
+        }
+
+        .recurring-meta {
+            font-size: 12px;
+            color: var(--text-light);
+        }
+
+        /* Toast */
+        .toast {
+            position: fixed;
+            top: 20px;
+            left: 50%;
+            transform: translateX(-50%) translateY(-100px);
+            background: var(--card-bg);
+            padding: 16px 24px;
+            border-radius: var(--border-radius);
+            box-shadow: 0 4px 20px var(--shadow);
+            z-index: 300;
+            transition: transform 0.3s ease;
+        }
+
+        .toast.show {
+            transform: translateX(-50%) translateY(0);
+        }
+
+        /* Responsive */
+        @media (max-width: 768px) {
+            .container {
+                padding: 16px;
+            }
+
+            .stats-grid {
+                grid-template-columns: repeat(3, 1fr);
+                gap: 8px;
+            }
+
+            .stat-card {
+                padding: 12px;
+            }
+
+            .stat-value {
+                font-size: 16px;
+            }
+
+            .category-grid {
+                grid-template-columns: repeat(4, 1fr);
+                gap: 8px;
+            }
+
+            .account-grid {
+                grid-template-columns: repeat(2, 1fr);
+            }
+        }
+
+        /* Animation */
+        @keyframes fadeIn {
+            from {
+                opacity: 0;
+                transform: translateY(20px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        .fade-in {
+            animation: fadeIn 0.3s ease forwards;
+        }
+
+        @keyframes slideUp {
+            from {
+                opacity: 0;
+                transform: translateY(100%);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        .slide-up {
+            animation: slideUp 0.3s ease forwards;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <!-- Dashboard View -->
+        <div id="dashboard-view" class="fade-in">
+            <div class="header">
+                <h1>🌸 温柔记账</h1>
+                <div class="header-date" id="current-date"></div>
+            </div>
+
+            <!-- Budget Progress -->
+            <div class="card">
+                <div class="card-title">
+                    💰 本月预算进度
+                </div>
+                <div class="budget-bar">
+                    <div class="budget-progress" id="budget-progress" style="width: 0%"></div>
+                </div>
+                <div class="budget-info">
+                    <span id="budget-used">已用 ¥0</span>
+                    <span id="budget-total">预算 ¥0</span>
+                </div>
+            </div>
+
+            <!-- Stats Grid -->
+            <div class="stats-grid">
+                <div class="stat-card income">
+                    <div class="stat-label">本月收入</div>
+                    <div class="stat-value income" id="month-income">¥0</div>
+                </div>
+                <div class="stat-card expense">
+                    <div class="stat-label">本月支出</div>
+                    <div class="stat-value expense" id="month-expense">¥0</div>
+                </div>
+                <div class="stat-card balance">
+                    <div class="stat-label">本月结余</div>
+                    <div class="stat-value balance" id="month-balance">¥0</div>
+                </div>
+            </div>
+
+            <!-- Quick Actions -->
+            <div class="quick-actions">
+                <button class="btn btn-primary" onclick="showAddRecord('income')">
+                    ➕ 记收入
+                </button>
+                <button class="btn btn-expense" onclick="showAddRecord('expense')">
+                    💸 记支出
+                </button>
+            </div>
+
+            <!-- Recent Records -->
+            <div class="section-title">
+                <h2>📝 近期账单</h2>
+                <span class="section-link" onclick="showPage('records')">查看全部 →</span>
+            </div>
+            <div id="recent-records"></div>
+        </div>
+
+        <!-- Records View -->
+        <div id="records-view" style="display: none;" class="fade-in">
+            <div class="header">
+                <h1>📋 账单记录</h1>
+            </div>
+
+            <div class="type-switch">
+                <button class="type-btn active" onclick="filterRecords('all')">全部</button>
+                <button class="type-btn" onclick="filterRecords('income')">收入</button>
+                <button class="type-btn" onclick="filterRecords('expense')">支出</button>
+            </div>
+
+            <div id="records-list"></div>
+        </div>
+
+        <!-- Statistics View -->
+        <div id="statistics-view" style="display: none;" class="fade-in">
+            <div class="header">
+                <h1>📊 收支统计</h1>
+            </div>
+
+            <div class="card">
+                <div class="card-title">💵 支出分布</div>
+                <div class="chart-container">
+                    <canvas id="expense-chart"></canvas>
+                    <div class="chart-center">
+                        <div class="chart-center-value" id="total-expense-amount">¥0</div>
+                        <div class="chart-center-label">总支出</div>
+                    </div>
+                </div>
+                <div class="chart-legend" id="chart-legend"></div>
+            </div>
+
+            <div class="card">
+                <div class="card-title">📈 月度对比</div>
+                <div id="monthly-comparison"></div>
+            </div>
+        </div>
+
+        <!-- Budget View -->
+        <div id="budget-view" style="display: none;" class="fade-in">
+            <div class="header">
+                <h1>💰 预算管理</h1>
+            </div>
+
+            <div class="card">
+                <div class="card-title">🎯 月度总预算</div>
+                <div class="form-group">
+                    <input type="number" class="form-input" id="budget-input" placeholder="设置月度预算...">
+                </div>
+                <button class="btn btn-primary" onclick="saveBudget()" style="width: 100%;">
+                    保存预算
+                </button>
+            </div>
+
+            <div class="card">
+                <div class="card-title">📊 预算进度</div>
+                <div class="budget-bar">
+                    <div class="budget-progress" id="budget-progress-detail" style="width: 0%"></div>
+                </div>
+                <div class="budget-info" style="margin-top: 12px;">
+                    <span id="budget-detail-used">已用 ¥0</span>
+                    <span id="budget-detail-total">剩余 ¥0</span>
+                </div>
+            </div>
+
+            <div id="category-budgets"></div>
+        </div>
+
+        <!-- Recurring View -->
+        <div id="recurring-view" style="display: none;" class="fade-in">
+            <div class="header">
+                <h1>🔄 周期性收支</h1>
+            </div>
+
+            <button class="btn btn-primary" onclick="showAddRecurring()" style="width: 100%; margin-bottom: 20px;">
+                ➕ 添加周期性收支
+            </button>
+
+            <div id="recurring-list"></div>
+        </div>
+
+        <!-- Settings View -->
+        <div id="settings-view" style="display: none;" class="fade-in">
+            <div class="header">
+                <h1>⚙️ 设置</h1>
+            </div>
+
+            <div class="setting-item" onclick="toggleDarkMode()">
+                <div class="setting-info">
+                    <span class="setting-icon">🌙</span>
+                    <span class="setting-label">深色模式</span>
+                </div>
+                <div class="toggle-switch" id="dark-mode-toggle"></div>
+            </div>
+
+            <div class="setting-item" onclick="toggleReminder()">
+                <div class="setting-info">
+                    <span class="setting-icon">🔔</span>
+                    <span class="setting-label">记账提醒</span>
+                </div>
+                <div class="toggle-switch" id="reminder-toggle"></div>
+            </div>
+
+            <div class="setting-item" onclick="showExportData()">
+                <div class="setting-info">
+                    <span class="setting-icon">📤</span>
+                    <span class="setting-label">导出数据</span>
+                </div>
+                <span>→</span>
+            </div>
+
+            <div class="setting-item" onclick="clearAllData()">
+                <div class="setting-info">
+                    <span class="setting-icon">🗑️</span>
+                    <span class="setting-label">清除所有数据</span>
+                </div>
+                <span>→</span>
+            </div>
+
+            <div class="card" style="margin-top: 20px; text-align: center;">
+                <p style="color: var(--text-light); font-size: 12px;">
+                    🌸 温柔记账 v1.0<br>
+                    专为温柔的你设计
+                </p>
+            </div>
+        </div>
+    </div>
+
+    <!-- Add Record Modal -->
+    <div class="modal-overlay" id="add-record-modal">
+        <div class="modal-content slide-up">
+            <div class="modal-header">
+                <h2 class="modal-title" id="modal-title">记一笔</h2>
+                <span class="modal-close" onclick="closeModal('add-record-modal')">×</span>
+            </div>
+
+            <div class="type-switch">
+                <button class="type-btn income" id="type-income" onclick="setRecordType('income')">💰 收入</button>
+                <button class="type-btn expense active" id="type-expense" onclick="setRecordType('expense')">💸 支出</button>
+            </div>
+
+            <div class="amount-display">
+                <div class="amount-label">金额</div>
+                <div class="amount-value" id="amount-display">¥0.00</div>
+            </div>
+
+            <div class="number-pad">
+                <button class="num-btn" onclick="addNumber('1')">1</button>
+                <button class="num-btn" onclick="addNumber('2')">2</button>
+                <button class="num-btn" onclick="addNumber('3')">3</button>
+                <button class="num-btn" onclick="addNumber('4')">4</button>
+                <button class="num-btn" onclick="addNumber('5')">5</button>
+                <button class="num-btn" onclick="addNumber('6')">6</button>
+                <button class="num-btn" onclick="addNumber('7')">7</button>
+                <button class="num-btn" onclick="addNumber('8')">8</button>
+                <button class="num-btn" onclick="addNumber('9')">9</button>
+                <button class="num-btn clear" onclick="clearAmount()">C</button>
+                <button class="num-btn" onclick="addNumber('0')">0</button>
+                <button class="num-btn" onclick="addNumber('.')">.</button>
+            </div>
+
+            <div class="form-group">
+                <label class="form-label">选择分类</label>
+                <div class="category-grid" id="category-select"></div>
+            </div>
+
+            <div class="form-group">
+                <label class="form-label">选择账户</label>
+                <div class="account-grid" id="account-select"></div>
+            </div>
+
+            <div class="form-group">
+                <label class="form-label">备注（可选）</label>
+                <input type="text" class="form-input" id="remark-input" placeholder="添加备注...">
+            </div>
+
+            <button class="btn btn-primary" onclick="saveRecord()" style="width: 100%;">
+                保存
+            </button>
+        </div>
+    </div>
+
+    <!-- Add Recurring Modal -->
+    <div class="modal-overlay" id="add-recurring-modal">
+        <div class="modal-content slide-up">
+            <div class="modal-header">
+                <h2 class="modal-title">添加周期性收支</h2>
+                <span class="modal-close" onclick="closeModal('add-recurring-modal')">×</span>
+            </div>
+
+            <div class="form-group">
+                <label class="form-label">名称</label>
+                <input type="text" class="form-input" id="recurring-name" placeholder="如：工资、房租...">
+            </div>
+
+            <div class="type-switch">
+                <button class="type-btn income" id="recurring-type-income" onclick="setRecurringType('income')">💰 收入</button>
+                <button class="type-btn expense active" id="recurring-type-expense" onclick="setRecurringType('expense')">💸 支出</button>
+            </div>
+
+            <div class="form-group">
+                <label class="form-label">金额</label>
+                <input type="number" class="form-input" id="recurring-amount" placeholder="输入金额...">
+            </div>
+
+            <div class="form-group">
+                <label class="form-label">每月几号</label>
+                <input type="number" class="form-input" id="recurring-day" placeholder="1-31" min="1" max="31">
+            </div>
+
+            <div class="form-group">
+                <label class="form-label">选择分类</label>
+                <div class="category-grid" id="recurring-category-select"></div>
+            </div>
+
+            <button class="btn btn-primary" onclick="saveRecurring()" style="width: 100%;">
+                保存
+            </button>
+        </div>
+    </div>
+
+    <!-- Toast -->
+    <div class="toast" id="toast"></div>
+
+    <!-- Bottom Navigation -->
+    <div class="bottom-nav">
+        <div class="nav-item active" onclick="showPage('dashboard')" id="nav-dashboard">
+            <span class="nav-icon">🏠</span>
+            <span class="nav-label">首页</span>
+        </div>
+        <div class="nav-item" onclick="showPage('records')" id="nav-records">
+            <span class="nav-icon">📋</span>
+            <span class="nav-label">账单</span>
+        </div>
+        <div class="nav-item" onclick="showPage('statistics')" id="nav-statistics">
+            <span class="nav-icon">📊</span>
+            <span class="nav-label">统计</span>
+        </div>
+        <div class="nav-item" onclick="showPage('budget')" id="nav-budget">
+            <span class="nav-icon">💰</span>
+            <span class="nav-label">预算</span>
+        </div>
+        <div class="nav-item" onclick="showPage('settings')" id="nav-settings">
+            <span class="nav-icon">⚙️</span>
+            <span class="nav-label">设置</span>
+        </div>
+    </div>
+
+    <script>
+        // Data
+        const categories = {
+            expense: [
+                { id: 'food', name: '餐饮', icon: '🍜', color: '#FFB6C1' },
+                { id: 'shopping', name: '购物', icon: '🛍️', color: '#DDA0DD' },
+                { id: 'transport', name: '交通', icon: '🚌', color: '#87CEEB' },
+                { id: 'entertainment', name: '娱乐', icon: '🎮', color: '#F0E68C' },
+                { id: 'medical', name: '医疗', icon: '💊', color: '#FFA07A' },
+                { id: 'education', name: '教育', icon: '📚', color: '#98FB98' },
+                { id: 'housing', name: '住房', icon: '🏠', color: '#E6E6FA' },
+                { id: 'other', name: '其他', icon: '📦', color: '#D3D3D3' }
+            ],
+            income: [
+                { id: 'salary', name: '工资', icon: '💰', color: '#98FB98' },
+                { id: 'bonus', name: '奖金', icon: '🎁', color: '#FFD700' },
+                { id: 'investment', name: '投资', icon: '📈', color: '#87CEEB' },
+                { id: 'gift', name: '礼金', icon: '💝', color: '#FFB6C1' },
+                { id: 'other-income', name: '其他', icon: '💎', color: '#E6E6FA' }
+            ]
+        };
+
+        const accounts = [
+            { id: 'wechat', name: '微信', icon: '💚' },
+            { id: 'alipay', name: '支付宝', icon: '🔵' },
+            { id: 'cash', name: '现金', icon: '💵' },
+            { id: 'card', name: '银行卡', icon: '💳' }
+        ];
+
+        // State
+        let state = {
+            records: [],
+            budget: 0,
+            recurring: [],
+            settings: {
+                darkMode: false,
+                reminderEnabled: true
+            }
+        };
+
+        let currentAmount = '0';
+        let currentType = 'expense';
+        let selectedCategory = null;
+        let selectedAccount = 'wechat';
+        let currentFilter = 'all';
+        let currentPage = 'dashboard';
+
+        // Initialize
+        function init() {
+            loadData();
+            updateUI();
+            setCurrentDate();
+            renderCategorySelect();
+            renderAccountSelect();
+            setupDarkMode();
+            checkReminder();
+        }
+
+        function loadData() {
+            const saved = localStorage.getItem('gentle记账数据');
+            if (saved) {
+                state = JSON.parse(saved);
+            }
+        }
+
+        function saveData() {
+            localStorage.setItem('gentle记账数据', JSON.stringify(state));
+        }
+
+        function setCurrentDate() {
+            const now = new Date();
+            const options = { year: 'numeric', month: 'long', day: 'numeric', weekday: 'long' };
+            document.getElementById('current-date').textContent = now.toLocaleDateString('zh-CN', options);
+        }
+
+        // UI Updates
+        function updateUI() {
+            updateStats();
+            updateBudgetProgress();
+            renderRecentRecords();
+            renderRecordsList();
+            renderStatistics();
+            renderBudgetView();
+            renderRecurringList();
+            updateSettings();
+        }
+
+        function updateStats() {
+            const now = new Date();
+            const currentMonth = now.getMonth();
+            const currentYear = now.getFullYear();
+
+            let monthIncome = 0;
+            let monthExpense = 0;
+
+            state.records.forEach(record => {
+                const date = new Date(record.date);
+                if (date.getMonth() === currentMonth && date.getFullYear() === currentYear) {
+                    if (record.type === 'income') {
+                        monthIncome += record.amount;
+                    } else {
+                        monthExpense += record.amount;
+                    }
+                }
+            });
+
+            document.getElementById('month-income').textContent = `¥${monthIncome.toFixed(2)}`;
+            document.getElementById('month-expense').textContent = `¥${monthExpense.toFixed(2)}`;
+            document.getElementById('month-balance').textContent = `¥${(monthIncome - monthExpense).toFixed(2)}`;
+        }
+
+        function updateBudgetProgress() {
+            const now = new Date();
+            const currentMonth = now.getMonth();
+            const currentYear = now.getFullYear();
+
+            let monthExpense = 0;
+            state.records.forEach(record => {
+                const date = new Date(record.date);
+                if (date.getMonth() === currentMonth && date.getFullYear() === currentYear && record.type === 'expense') {
+                    monthExpense += record.amount;
+                }
+            });
+
+            const progress = state.budget > 0 ? (monthExpense / state.budget) * 100 : 0;
+            const progressBar = document.getElementById('budget-progress');
+            progressBar.style.width = `${Math.min(progress, 100)}%`;
+
+            if (progress > 100) {
+                progressBar.className = 'budget-progress over';
+            } else if (progress > 80) {
+                progressBar.className = 'budget-progress warning';
+            } else {
+                progressBar.className = 'budget-progress';
+            }
+
+            document.getElementById('budget-used').textContent = `已用 ¥${monthExpense.toFixed(2)}`;
+            document.getElementById('budget-total').textContent = `预算 ¥${state.budget.toFixed(2)}`;
+        }
+
+        function renderRecentRecords() {
+            const container = document.getElementById('recent-records');
+            const recentRecords = state.records.slice(-5).reverse();
+
+            if (recentRecords.length === 0) {
+                container.innerHTML = `
+                    <div class="empty-state">
+                        <div class="empty-icon">📝</div>
+                        <div class="empty-text">还没有账单记录<br>点击上方按钮开始记账吧~</div>
+                    </div>
+                `;
+                return;
+            }
+
+            container.innerHTML = recentRecords.map(record => createRecordItem(record)).join('');
+        }
+
+        function renderRecordsList() {
+            const container = document.getElementById('records-list');
+            let filtered = state.records;
+
+            if (currentFilter !== 'all') {
+                filtered = state.records.filter(r => r.type === currentFilter);
+            }
+
+            filtered = filtered.slice().reverse();
+
+            if (filtered.length === 0) {
+                container.innerHTML = `
+                    <div class="empty-state">
+                        <div class="empty-icon">📭</div>
+                        <div class="empty-text">暂无账单记录</div>
+                    </div>
+                `;
+                return;
+            }
+
+            container.innerHTML = filtered.map(record => createRecordItem(record)).join('');
+        }
+
+        function createRecordItem(record) {
+            const category = categories[record.type].find(c => c.id === record.category) || { name: '其他', icon: '📦' };
+            const date = new Date(record.date);
+            const dateStr = `${date.getMonth() + 1}月${date.getDate()}日 ${date.getHours()}:${String(date.getMinutes()).padStart(2, '0')}`;
+
+            return `
+                <div class="record-item" onclick="editRecord('${record.id}')">
+                    <div class="record-icon" style="background: ${category.color}20;">
+                        ${category.icon}
+                    </div>
+                    <div class="record-info">
+                        <div class="record-category">${category.name}</div>
+                        <div class="record-meta">${dateStr} · ${record.remark || '无备注'}</div>
+                    </div>
+                    <div class="record-amount ${record.type}">
+                        ${record.type === 'income' ? '+' : '-'}${record.amount.toFixed(2)}
+                    </div>
+                </div>
+            `;
+        }
+
+        function filterRecords(type) {
+            currentFilter = type;
+
+            document.querySelectorAll('#records-view .type-btn').forEach(btn => btn.classList.remove('active'));
+            event.target.classList.add('active');
+
+            renderRecordsList();
+        }
+
+        // Statistics
+        function renderStatistics() {
+            const now = new Date();
+            const currentMonth = now.getMonth();
+            const currentYear = now.getFullYear();
+
+            const expenseByCategory = {};
+            let totalExpense = 0;
+
+            state.records.forEach(record => {
+                const date = new Date(record.date);
+                if (date.getMonth() === currentMonth && date.getFullYear() === currentYear && record.type === 'expense') {
+                    if (!expenseByCategory[record.category]) {
+                        expenseByCategory[record.category] = 0;
+                    }
+                    expenseByCategory[record.category] += record.amount;
+                    totalExpense += record.amount;
+                }
+            });
+
+            // Update pie chart
+            const canvas = document.getElementById('expense-chart');
+            const ctx = canvas.getContext('2d');
+
+            // Simple pie chart using canvas
+            canvas.width = 200;
+            canvas.height = 200;
+
+            ctx.clearRect(0, 0, 200, 200);
+
+            let startAngle = 0;
+            const sortedCategories = Object.entries(expenseByCategory).sort((a, b) => b[1] - a[1]);
+
+            sortedCategories.forEach(([catId, amount]) => {
+                const category = categories.expense.find(c => c.id === catId);
+                const sliceAngle = (amount / totalExpense) * 2 * Math.PI;
+
+                ctx.fillStyle = category ? category.color : '#D3D3D3';
+                ctx.beginPath();
+                ctx.moveTo(100, 100);
+                ctx.arc(100, 100, 80, startAngle, startAngle + sliceAngle);
+                ctx.closePath();
+                ctx.fill();
+
+                startAngle += sliceAngle;
+            });
+
+            document.getElementById('total-expense-amount').textContent = `¥${totalExpense.toFixed(2)}`;
+
+            // Render legend
+            const legendContainer = document.getElementById('chart-legend');
+            legendContainer.innerHTML = sortedCategories.slice(0, 6).map(([catId, amount]) => {
+                const category = categories.expense.find(c => c.id === catId);
+                const percentage = ((amount / totalExpense) * 100).toFixed(1);
+                return `
+                    <div class="legend-item">
+                        <div class="legend-color" style="background: ${category ? category.color : '#D3D3D3'}"></div>
+                        <span>${category ? category.name : '其他'} ${percentage}%</span>
+                    </div>
+                `;
+            }).join('');
+
+            // Monthly comparison
+            const comparisonContainer = document.getElementById('monthly-comparison');
+            const months = [];
+            for (let i = 5; i >= 0; i--) {
+                const d = new Date(currentYear, currentMonth - i, 1);
+                months.push({
+                    label: `${d.getMonth() + 1}月`,
+                    income: 0,
+                    expense: 0
+                });
+            }
+
+            state.records.forEach(record => {
+                const date = new Date(record.date);
+                const monthIndex = months.findIndex(m =>
+                    date.getMonth() === new Date(m.label + ' 2024').getMonth() &&
+                    date.getFullYear() === new Date(m.label + ' 2024').getFullYear()
+                );
+                if (monthIndex >= 0) {
+                    if (record.type === 'income') {
+                        months[5 - (5 - monthIndex)].income += record.amount;
+                    } else {
+                        months[5 - (5 - monthIndex)].expense += record.amount;
+                    }
+                }
+            });
+
+            comparisonContainer.innerHTML = `
+                <div style="display: flex; justify-content: space-around; margin-top: 12px;">
+                    ${months.map(m => `
+                        <div style="text-align: center;">
+                            <div style="font-size: 12px; color: var(--text-light);">${m.label}</div>
+                            <div style="font-size: 14px; color: #22C55E; margin: 4px 0;">¥${m.income.toFixed(0)}</div>
+                            <div style="font-size: 14px; color: #EF4444;">¥${m.expense.toFixed(0)}</div>
+                        </div>
+                    `).join('')}
+                </div>
+            `;
+        }
+
+        // Budget
+        function renderBudgetView() {
+            document.getElementById('budget-input').value = state.budget || '';
+
+            const now = new Date();
+            const currentMonth = now.getMonth();
+            const currentYear = now.getFullYear();
+
+            let monthExpense = 0;
+            state.records.forEach(record => {
+                const date = new Date(record.date);
+                if (date.getMonth() === currentMonth && date.getFullYear() === currentYear && record.type === 'expense') {
+                    monthExpense += record.amount;
+                }
+            });
+
+            const progress = state.budget > 0 ? (monthExpense / state.budget) * 100 : 0;
+            const progressBar = document.getElementById('budget-progress-detail');
+            progressBar.style.width = `${Math.min(progress, 100)}%`;
+
+            if (progress > 100) {
+                progressBar.className = 'budget-progress over';
+            } else if (progress > 80) {
+                progressBar.className = 'budget-progress warning';
+            } else {
+                progressBar.className = 'budget-progress';
+            }
+
+            const remaining = Math.max(0, state.budget - monthExpense);
+            document.getElementById('budget-detail-used').textContent = `已用 ¥${monthExpense.toFixed(2)}`;
+            document.getElementById('budget-detail-total').textContent = `剩余 ¥${remaining.toFixed(2)}`;
+        }
+
+        function saveBudget() {
+            const input = document.getElementById('budget-input');
+            state.budget = parseFloat(input.value) || 0;
+            saveData();
+            updateUI();
+            showToast('预算已保存~ 🌸');
+        }
+
+        // Recurring
+        function renderRecurringList() {
+            const container = document.getElementById('recurring-list');
+
+            if (state.recurring.length === 0) {
+                container.innerHTML = `
+                    <div class="empty-state">
+                        <div class="empty-icon">🔄</div>
+                        <div class="empty-text">还没有周期性收支<br>添加工资、房租等固定收支吧~</div>
+                    </div>
+                `;
+                return;
+            }
+
+            container.innerHTML = state.recurring.map(item => {
+                const category = categories[item.type].find(c => c.id === item.category) || { name: '其他', icon: '📦' };
+                return `
+                    <div class="recurring-item">
+                        <div class="recurring-header">
+                            <div class="recurring-name">
+                                ${category.icon} ${item.name}
+                            </div>
+                            <div class="recurring-amount ${item.type}">
+                                ${item.type === 'income' ? '+' : '-'}${item.amount.toFixed(2)}
+                            </div>
+                        </div>
+                        <div class="recurring-meta">
+                            每月${item.dayOfMonth}日自动生成
+                        </div>
+                    </div>
+                `;
+            }).join('');
+        }
+
+        function showAddRecurring() {
+            document.getElementById('add-recurring-modal').classList.add('active');
+            renderRecurringCategorySelect();
+        }
+
+        function renderRecurringCategorySelect() {
+            const container = document.getElementById('recurring-category-select');
+            const type = currentType;
+            container.innerHTML = categories[type].map(cat => `
+                <div class="category-item ${selectedCategory === cat.id ? 'selected' : ''}" onclick="selectRecurringCategory('${cat.id}')">
+                    <span class="category-icon">${cat.icon}</span>
+                    <span class="category-name">${cat.name}</span>
+                </div>
+            `).join('');
+        }
+
+        function setRecurringType(type) {
+            currentType = type;
+            document.getElementById('recurring-type-income').classList.toggle('active', type === 'income');
+            document.getElementById('recurring-type-expense').classList.toggle('active', type === 'expense');
+            renderRecurringCategorySelect();
+        }
+
+        function selectRecurringCategory(catId) {
+            selectedCategory = catId;
+            renderRecurringCategorySelect();
+        }
+
+        function saveRecurring() {
+            const name = document.getElementById('recurring-name').value;
+            const amount = parseFloat(document.getElementById('recurring-amount').value);
+            const day = parseInt(document.getElementById('recurring-day').value);
+
+            if (!name || !amount || !day || !selectedCategory) {
+                showToast('请填写完整信息~');
+                return;
+            }
+
+            state.recurring.push({
+                id: Date.now().toString(),
+                name,
+                type: currentType,
+                amount,
+                dayOfMonth: day,
+                category: selectedCategory,
+                isActive: true
+            });
+
+            saveData();
+            updateUI();
+            closeModal('add-recurring-modal');
+            showToast('周期性收支已添加~ 🌸');
+
+            // Reset form
+            document.getElementById('recurring-name').value = '';
+            document.getElementById('recurring-amount').value = '';
+            document.getElementById('recurring-day').value = '';
+            selectedCategory = null;
+        }
+
+        // Category & Account Select
+        function renderCategorySelect() {
+            const container = document.getElementById('category-select');
+            container.innerHTML = categories[currentType].map(cat => `
+                <div class="category-item" onclick="selectCategory('${cat.id}')">
+                    <span class="category-icon">${cat.icon}</span>
+                    <span class="category-name">${cat.name}</span>
+                </div>
+            `).join('');
+        }
+
+        function renderAccountSelect() {
+            const container = document.getElementById('account-select');
+            container.innerHTML = accounts.map(acc => `
+                <div class="account-item ${selectedAccount === acc.id ? 'selected' : ''}" onclick="selectAccount('${acc.id}')">
+                    <span class="account-icon">${acc.icon}</span>
+                    <span class="account-name">${acc.name}</span>
+                </div>
+            `).join('');
+        }
+
+        function selectCategory(catId) {
+            selectedCategory = catId;
+            document.querySelectorAll('#category-select .category-item').forEach(item => {
+                item.classList.toggle('selected', item.onclick.toString().includes(catId));
+            });
+        }
+
+        function selectAccount(accId) {
+            selectedAccount = accId;
+            renderAccountSelect();
+        }
+
+        // Record Type
+        function setRecordType(type) {
+            currentType = type;
+            document.getElementById('type-income').classList.toggle('active', type === 'income');
+            document.getElementById('type-expense').classList.toggle('active', type === 'expense');
+            selectedCategory = null;
+            renderCategorySelect();
+        }
+
+        // Amount Input
+        function addNumber(num) {
+            if (currentAmount === '0' && num !== '.') {
+                currentAmount = num;
+            } else if (num === '.' && currentAmount.includes('.')) {
+                return;
+            } else if (currentAmount.includes('.') && currentAmount.split('.')[1].length >= 2) {
+                return;
+            } else {
+                currentAmount += num;
+            }
+            updateAmountDisplay();
+        }
+
+        function clearAmount() {
+            currentAmount = '0';
+            updateAmountDisplay();
+        }
+
+        function updateAmountDisplay() {
+            const value = parseFloat(currentAmount) || 0;
+            document.getElementById('amount-display').textContent = `¥${value.toFixed(2)}`;
+        }
+
+        // Show Pages
+        function showPage(page) {
+            currentPage = page;
+
+            document.querySelectorAll('[id$="-view"]').forEach(view => {
+                view.style.display = 'none';
+            });
+            document.getElementById(`${page}-view`).style.display = 'block';
+
+            document.querySelectorAll('.nav-item').forEach(item => {
+                item.classList.remove('active');
+            });
+            document.getElementById(`nav-${page}`).classList.add('active');
+
+            if (page === 'statistics') {
+                renderStatistics();
+            } else if (page === 'budget') {
+                renderBudgetView();
+            } else if (page === 'recurring') {
+                renderRecurringList();
+            }
+        }
+
+        function showAddRecord(type) {
+            currentType = type;
+            currentAmount = '0';
+            selectedCategory = null;
+            updateAmountDisplay();
+            setRecordType(type);
+            document.getElementById('remark-input').value = '';
+            document.getElementById('add-record-modal').classList.add('active');
+        }
+
+        function editRecord(id) {
+            const record = state.records.find(r => r.id === id);
+            if (!record) return;
+
+            showAddRecord(record.type);
+            currentAmount = record.amount.toString();
+            updateAmountDisplay();
+            selectedCategory = record.category;
+            selectedAccount = record.account;
+            document.getElementById('remark-input').value = record.remark || '';
+            renderCategorySelect();
+            renderAccountSelect();
+
+            // Override save to update
+            document.querySelector('#add-record-modal .btn-primary').onclick = () => updateRecord(id);
+        }
+
+        function updateRecord(id) {
+            const index = state.records.findIndex(r => r.id === id);
+            if (index === -1) return;
+
+            state.records[index] = {
+                ...state.records[index],
+                type: currentType,
+                amount: parseFloat(currentAmount) || 0,
+                category: selectedCategory,
+                account: selectedAccount,
+                remark: document.getElementById('remark-input').value
+            };
+
+            saveData();
+            updateUI();
+            closeModal('add-record-modal');
+            showToast('账单已更新~ 🌸');
+        }
+
+        function saveRecord() {
+            if (!selectedCategory) {
+                showToast('请选择分类~');
+                return;
+            }
+
+            const amount = parseFloat(currentAmount);
+            if (!amount || amount <= 0) {
+                showToast('请输入金额~');
+                return;
+            }
+
+            const record = {
+                id: Date.now().toString(),
+                type: currentType,
+                amount,
+                category: selectedCategory,
+                account: selectedAccount,
+                remark: document.getElementById('remark-input').value,
+                date: new Date().toISOString(),
+                createdAt: new Date().toISOString()
+            };
+
+            state.records.push(record);
+            saveData();
+            updateUI();
+            closeModal('add-record-modal');
+            showToast('记账成功~ 🌸');
+
+            // Reset
+            currentAmount = '0';
+            selectedCategory = null;
+            updateAmountDisplay();
+        }
+
+        // Modal
+        function closeModal(modalId) {
+            document.getElementById(modalId).classList.remove('active');
+        }
+
+        // Settings
+        function setupDarkMode() {
+            if (state.settings.darkMode) {
+                document.body.classList.add('dark-mode');
+            }
+        }
+
+        function toggleDarkMode() {
+            state.settings.darkMode = !state.settings.darkMode;
+            document.body.classList.toggle('dark-mode', state.settings.darkMode);
+            document.getElementById('dark-mode-toggle').classList.toggle('active', state.settings.darkMode);
+            saveData();
+            showToast(state.settings.darkMode ? '深色模式已开启~ 🌙' : '浅色模式已开启~ ☀️');
+        }
+
+        function toggleReminder() {
+            state.settings.reminderEnabled = !state.settings.reminderEnabled;
+            document.getElementById('reminder-toggle').classList.toggle('active', state.settings.reminderEnabled);
+            saveData();
+            showToast(state.settings.reminderEnabled ? '提醒已开启~ 🔔' : '提醒已关闭~');
+        }
+
+        function updateSettings() {
+            document.getElementById('dark-mode-toggle').classList.toggle('active', state.settings.darkMode);
+            document.getElementById('reminder-toggle').classList.toggle('active', state.settings.reminderEnabled);
+        }
+
+        function showExportData() {
+            const data = {
+                records: state.records,
+                budget: state.budget,
+                recurring: state.recurring,
+                exportTime: new Date().toISOString()
+            };
+
+            const blob = new Blob([JSON.stringify(data, null, 2)], { type: 'application/json' });
+            const url = URL.createObjectURL(blob);
+            const a = document.createElement('a');
+            a.href = url;
+            a.download = `温柔记账_${new Date().toLocaleDateString()}.json`;
+            a.click();
+            URL.revokeObjectURL(url);
+
+            showToast('数据已导出~ 📤');
+        }
+
+        function clearAllData() {
+            if (confirm('确定要清除所有数据吗？此操作不可恢复！')) {
+                state = {
+                    records: [],
+                    budget: 0,
+                    recurring: [],
+                    settings: {
+                        darkMode: false,
+                        reminderEnabled: true
+                    }
+                };
+                saveData();
+                updateUI();
+                showToast('所有数据已清除~ 🗑️');
+            }
+        }
+
+        // Reminder
+        function checkReminder() {
+            if (!state.settings.reminderEnabled) return;
+
+            const now = new Date();
+            const hour = now.getHours();
+            const minute = now.getMinutes();
+
+            // Check at 22:00
+            if (hour === 22 && minute === 0) {
+                showToast('🌸 记账时间到啦~今天也要好好记账哦！');
+            }
+        }
+
+        // Check reminder every minute
+        setInterval(checkReminder, 60000);
+
+        // Toast
+        function showToast(message) {
+            const toast = document.getElementById('toast');
+            toast.textContent = message;
+            toast.classList.add('show');
+            setTimeout(() => {
+                toast.classList.remove('show');
+            }, 3000);
+        }
+
+        // Close modal on outside click
+        document.querySelectorAll('.modal-overlay').forEach(modal => {
+            modal.addEventListener('click', (e) => {
+                if (e.target === modal) {
+                    modal.classList.remove('active');
+                }
+            });
+        });
+
+        // Initialize app
+        init();
+
+        // Add sample data if empty (for demo)
+        if (state.records.length === 0) {
+            // Add some sample records
+            const today = new Date();
+            const sampleRecords = [
+                {
+                    id: '1',
+                    type: 'income',
+                    amount: 8000,
+                    category: 'salary',
+                    account: 'alipay',
+                    remark: '月薪到账',
+                    date: new Date(today.getFullYear(), today.getMonth(), 10).toISOString()
+                },
+                {
+                    id: '2',
+                    type: 'expense',
+                    amount: 45.5,
+                    category: 'food',
+                    account: 'wechat',
+                    remark: '午餐',
+                    date: new Date(today.getFullYear(), today.getMonth(), today.getDate() - 1).toISOString()
+                },
+                {
+                    id: '3',
+                    type: 'expense',
+                    amount: 128,
+                    category: 'shopping',
+                    account: 'alipay',
+                    remark: '买了一件裙子',
+                    date: new Date(today.getFullYear(), today.getMonth(), today.getDate() - 2).toISOString()
+                },
+                {
+                    id: '4',
+                    type: 'expense',
+                    amount: 8.5,
+                    category: 'transport',
+                    account: 'wechat',
+                    remark: '地铁',
+                    date: new Date(today.getFullYear(), today.getMonth(), today.getDate() - 3).toISOString()
+                },
+                {
+                    id: '5',
+                    type: 'expense',
+                    amount: 68,
+                    category: 'entertainment',
+                    account: 'alipay',
+                    remark: '电影票',
+                    date: new Date(today.getFullYear(), today.getMonth(), today.getDate() - 4).toISOString()
+                }
+            ];
+
+            state.records = sampleRecords;
+            state.budget = 3000;
+            state.settings.darkMode = false;
+            state.settings.reminderEnabled = true;
+            saveData();
+            updateUI();
+        }
+    </script>
+</body>
+</html>
